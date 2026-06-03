@@ -5,6 +5,8 @@ import tensorflow as tf
 
 from tensorflow.keras.models import load_model
 from tensorflow.keras.applications.densenet import preprocess_input
+import os
+# print("Current Working Directory:", os.getcwd())
 
 from exceptions.custom_exceptions import (
     InvalidImageException,
@@ -13,9 +15,17 @@ from exceptions.custom_exceptions import (
 
 
 # Load DenseNet model once when server starts
-model = load_model(
-    "model/pneumonia_model.keras"
+# import os
+
+MODEL_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(__file__)),
+    "model",
+    "pneumonia_model.h5"
 )
+
+print("Loading model from:", MODEL_PATH)
+
+model = load_model(MODEL_PATH)
 
 
 def predict_xray(image_path):

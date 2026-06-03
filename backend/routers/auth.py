@@ -10,9 +10,6 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 @router.post("/register")
 def register(user: RegisterRequest):
-    if user.password != user.confirm_password:
-        raise HTTPException(status_code=400, detail="Passwords do not match")
-
     existing_user = get_user_by_email(user.email)
     if existing_user:
         raise HTTPException(status_code=409, detail="User already exists")
@@ -22,7 +19,6 @@ def register(user: RegisterRequest):
         "age": user.age,
         "gender": user.gender,
         "email": user.email,
-        "phone": getattr(user,"phone",None),
         "password_hash": pwd_context.hash(user.password),
     }
 

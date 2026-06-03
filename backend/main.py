@@ -25,7 +25,7 @@ from routers.auth import router as auth_router
 from routers.predict import router as predict_router
 from routers.history import router as history_router
 
-from exception.custom_exception import (
+from exceptions.custom_exceptions import (
     UserAlreadyExistsException,
     InvalidCredentialsException,
     InvalidImageException,
@@ -33,7 +33,7 @@ from exception.custom_exception import (
     UserNotFoundException
 )
 
-from exception.exception_handlers import (
+from exceptions.exception_handlers import (
     user_exists_handler,
     invalid_credentials_handler,
     invalid_image_handler,
