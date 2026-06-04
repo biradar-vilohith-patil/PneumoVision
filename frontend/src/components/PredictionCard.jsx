@@ -1,11 +1,12 @@
 // PredictionCard component: shows prediction label, confidence score, and color-coded risk indicator
 export default function PredictionCard({ prediction, confidence }) {
-  const isPneumonia = prediction === 'Pneumonia'
+  const isPneumonia =  prediction?.toUpperCase() === 'PNEUMONIA'
   const conf = parseFloat(confidence)
 
   const riskLevel = isPneumonia
-    ? conf >= 90 ? 'High Risk' : conf >= 75 ? 'Moderate Risk' : 'Low Risk'
-    : 'Low Risk'
+  ? conf >= 85 ? 'High Risk'
+  : 'Moderate Risk'
+  : 'Low Risk'
 
   const riskColor = riskLevel === 'High Risk' ? '#ff4d6d' : riskLevel === 'Moderate Risk' ? '#ffb347' : '#00f5c4'
   const riskBg = riskLevel === 'High Risk' ? 'rgba(255,77,109,0.1)' : riskLevel === 'Moderate Risk' ? 'rgba(255,179,71,0.1)' : 'rgba(0,245,196,0.1)'

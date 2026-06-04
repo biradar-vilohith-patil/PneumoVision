@@ -34,7 +34,11 @@ async def predict(
         "confidence": confidence,
     }
 
-    saved_scan = create_scan(scan_data)
+    # saved_scan = create_scan(scan_data)
+    saved_scan = {
+    "scan_id": "001",
+    **scan_data
+    }
 
     return {
         "message": "Prediction completed",

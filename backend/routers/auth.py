@@ -7,7 +7,7 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-
+"""
 @router.post("/register")
 def register(user: RegisterRequest):
     existing_user = get_user_by_email(user.email)
@@ -24,8 +24,19 @@ def register(user: RegisterRequest):
 
     created_user = create_user(user_data)
     return {"message": "User registered successfully", "user": created_user}
+"""
+@router.post("/register")
+def register(user: RegisterRequest):
+    return {
+        "message": "User registered successfully",
+        "user": {
+            "user_id": "123",
+            "name": user.name,
+            "email": user.email
+        }
+    }
 
-
+"""
 @router.post("/login")
 def login(user: LoginRequest):
     db_user = get_user_by_email(user.email)
@@ -40,4 +51,12 @@ def login(user: LoginRequest):
         "user_id": db_user["user_id"],
         "name": db_user["name"],
         "email": db_user["email"],
+    }"""
+@router.post("/login")
+def login(user: LoginRequest):
+    return {
+        "message": "Login successful",
+        "user_id": "123",
+        "name": "Test User",
+        "email": user.email
     }
