@@ -4,5 +4,7 @@ python-multipart
 pydantic
 tensorflow
 numpy
-opencv-python
+opencv-python-headless
 python-dotenv
+passlib
+supabase
