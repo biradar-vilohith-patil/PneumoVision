@@ -118,7 +118,7 @@ export default function Dashboard() {
                 Welcome to PneumoVision
               </h1>
               <p style={{ color: '#8fa8c8', fontSize: '14px' }}>
-                {user?.name ? `Dr. ${user.name.split(' ').pop()}, ` : ''}your AI diagnostic assistant is ready.
+                {user?.name ? `Dear ${user.name.split(' ').pop()}, ` : ''}your AI diagnostic assistant is ready.
               </p>
             </div>
             <Link to="/scan">
