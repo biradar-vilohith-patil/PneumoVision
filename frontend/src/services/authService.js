@@ -6,8 +6,7 @@ const API_BASE = '/api'
 export const authService = {
   async register(userData) {
   const response = await axios.post(
-    'http://localhost:8000/auth/register',
-    {
+`${import.meta.env.VITE_API_URL}/auth/register`,    {
       name: userData.name,
       age: Number(userData.age),
       gender: userData.gender,
@@ -22,8 +21,7 @@ export const authService = {
 
  async login(email, password) {
   const response = await axios.post(
-    'http://localhost:8000/auth/login',
-    {
+`${import.meta.env.VITE_API_URL}/auth/login`,    {
       email,
       password
     }
