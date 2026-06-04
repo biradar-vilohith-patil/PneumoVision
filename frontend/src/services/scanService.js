@@ -1,94 +1,129 @@
 // Scan service: handles image upload, AI prediction, history fetching, and report download
-import axios from 'axios'
-import authService from './authService'
+import axios from 'axios';
+import authService from './authService';
 
-const API_BASE = '/api'
+// Helper function to keep URL construction clean
+const getBaseUrl = () => import.meta.env.VITE_API_URL;
 
 function authHeaders() {
-  return { Authorization: `Bearer ${authService.getToken()}` }
+  const token = authService.getToken();
+  // Ensure we don't return "Bearer null" if logged out
+  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 export const scanService = {
   async uploadAndPredict(imageFile) {
-  const user = authService.getCurrentUser()
+    try {
+      const user = authService.getCurrentUser();
+      if (!user || !user.user_id) throw new Error("User authentication required.");
 
-  const formData = new FormData()
+      const formData = new FormData();
+      formData.append('user_id', user.user_id);
+      formData.append('file', imageFile);
 
-  formData.append('user_id', user.user_id)
-  formData.append('file', imageFile)
+      const response = await axios.post(
+        `${getBaseUrl()}/predict/`,
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+            ...authHeaders() // Inject token if your backend requires it for uploads
+          }
+        }
+      );
 
-  const response = await axios.post(
-    'http://localhost:8000/predict/',
-    formData,
-    {
-      headers: {
-        'Content-Type': 'multipart/form-data'
-      }
+      return {
+        id: Date.now(),
+        ...response.data,
+        image_url: URL.createObjectURL(imageFile),
+        explanation: response.data.prediction === 'PNEUMONIA'
+          ? 'The model detected lung patterns associated with pneumonia. Clinical review is recommended.'
+          : 'No significant pneumonia-related abnormalities were detected in the uploaded X-ray.',
+      };
+    } catch (error) {
+      console.error("Upload Error:", error);
+      throw error.response?.data?.detail || error.message || "Failed to process scan.";
     }
-  )
-
-  return {
-    id: Date.now(),
-  ...response.data,
-  image_url: URL.createObjectURL(imageFile),
-
-  explanation:
-    response.data.prediction === 'PNEUMONIA'
-      ? 'The model detected lung patterns associated with pneumonia. Clinical review is recommended.'
-      : 'No significant pneumonia-related abnormalities were detected in the uploaded X-ray.',
-}
   },
 
   async getHistory() {
-  const user = authService.getCurrentUser()
+    try {
+      const user = authService.getCurrentUser();
+      if (!user || !user.user_id) throw new Error("User authentication required.");
 
-  const response = await axios.get(
-    `http://localhost:8000/history/${user.user_id}`
-  )
+      const response = await axios.get(
+        `${getBaseUrl()}/history/${user.user_id}`,
+        { headers: authHeaders() }
+      );
 
-  return response.data.history
-},
+      return response.data.history || [];
+    } catch (error) {
+      console.error("History fetch error:", error);
+      throw error.response?.data?.detail || error.message || "Failed to load scan history.";
+    }
+  },
 
+  // --- BROUGHT TO LIFE ---
   async deleteScan(id) {
-    // TODO: Replace with real API call
-    // Template: DELETE /history/{id} with auth header
-    // await axios.delete(`${API_BASE}/history/${id}`, { headers: authHeaders() })
-    return new Promise((resolve) => setTimeout(() => resolve(), 400))
+    try {
+      await axios.delete(`${getBaseUrl()}/history/${id}`, { 
+        headers: authHeaders() 
+      });
+      return true;
+    } catch (error) {
+      console.error("Delete Error:", error);
+      throw error.response?.data?.detail || error.message || "Failed to delete the scan.";
+    }
   },
 
+  // --- BROUGHT TO LIFE ---
   async downloadReport(scanId) {
-    // TODO: Replace with real API call
-    // Template: GET /report/{id} as blob for PDF download
-    // const response = await axios.get(`${API_BASE}/report/${scanId}`, {
-    //   headers: authHeaders(),
-    //   responseType: 'blob'
-    // })
-    // const url = window.URL.createObjectURL(new Blob([response.data]))
-    // const link = document.createElement('a')
-    // link.href = url
-    // link.setAttribute('download', `pneumovision_report_${scanId}.pdf`)
-    // document.body.appendChild(link)
-    // link.click()
-    // link.remove()
-    return new Promise((resolve) => setTimeout(() => resolve(), 300))
+    try {
+      const response = await axios.get(`${getBaseUrl()}/report/${scanId}`, {
+        headers: authHeaders(),
+        responseType: 'blob' // CRITICAL: Tells Axios to expect binary file data, not JSON
+      });
+      
+      // Create a temporary local URL for the blob
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      
+      // Programmatically trigger the download
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `pneumovision_report_${scanId}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      
+      // Cleanup the DOM and clear browser memory
+      link.parentNode.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
+      return true;
+    } catch (error) {
+      console.error("Download Error:", error);
+      throw error.response?.data?.detail || error.message || "Failed to download the report.";
+    }
   },
 
+  // --- BROUGHT TO LIFE ---
   async getStats() {
-    // TODO: Replace with real API call
-    // Template: GET /stats with auth header
-    // const response = await axios.get(`${API_BASE}/stats`, { headers: authHeaders() })
-    // return response.data
-    return new Promise((resolve) =>
-      setTimeout(() => {
-        resolve({
-          total_scans: 5,
-          pneumonia_cases: 2,
-          normal_cases: 3,
-          latest_prediction: 'Pneumonia',
-        })
-      }, 500)
-    )
+    try {
+      const response = await axios.get(`${getBaseUrl()}/stats`, { 
+        headers: authHeaders() 
+      });
+      return response.data;
+    } catch (error) {
+      console.error("Stats fetch error:", error);
+      
+      // Fallback object so the Dashboard UI doesn't crash if the backend endpoint fails
+      return {
+        total_scans: 0,
+        pneumonia_cases: 0,
+        normal_cases: 0,
+        latest_prediction: 'N/A',
+      };
+    }
   },
-}
+};
 
-export default scanService
+export default scanService;
