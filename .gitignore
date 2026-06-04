@@ -1,3 +1,39 @@
-venv
-node_modules
-.venv
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.env/
+.venv/
+
+# Environment variables
+.env
+
+# Uploads
+uploads/
+*.jpg
+*.jpeg
+*.png
+
+# TensorFlow logs
+logs/
+
+# Node
+node_modules/
+
+# Vite
+dist/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Mac zip junk
+_MACOSX/

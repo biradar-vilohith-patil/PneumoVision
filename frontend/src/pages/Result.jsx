@@ -56,7 +56,7 @@ export default function Result() {
     )
   }
 
-  const isPneumonia = result.prediction === 'Pneumonia'
+  const isPneumonia =  result.prediction?.toUpperCase() === 'PNEUMONIA'
   const predColor = isPneumonia ? '#ff4d6d' : '#00f5c4'
 
   return (
