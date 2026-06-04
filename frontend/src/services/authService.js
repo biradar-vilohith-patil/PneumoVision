@@ -54,39 +54,35 @@ export const authService = {
   },
 
   async updateProfile(data) {
-    // TODO: Replace with real API call
-    // Template: PUT /profile with auth header
-    // const response = await axios.put(`${API_BASE}/profile`, data, {
-    //   headers: { Authorization: `Bearer ${this.getToken()}` }
-    // })
-    // return response.data
-    return new Promise((resolve) =>
-      setTimeout(() => {
-        const user = this.getCurrentUser()
-        const updated = { ...user, ...data }
-        localStorage.setItem('pv_user', JSON.stringify(updated))
-        resolve(updated)
-      }, 600)
-    )
+    const user = this.getCurrentUser();
+    if (!user) throw new Error("No user logged in");
+
+    // Live API Call to update user in the database
+    const response = await axios.put(`${import.meta.env.VITE_API_URL}/auth/profile/${user.user_id}`, data, {
+      headers: { Authorization: `Bearer ${this.getToken()}` }
+    });
+
+    // Update local storage with the new data (age, gender, etc)
+    const updated = { ...user, ...data };
+    localStorage.setItem('pv_user', JSON.stringify(updated));
+    return updated;
   },
 
   async changePassword(oldPassword, newPassword) {
-    // TODO: Replace with real API call
-    // Template: POST /change-password
-    // const response = await axios.post(`${API_BASE}/change-password`, { oldPassword, newPassword }, {
-    //   headers: { Authorization: `Bearer ${this.getToken()}` }
-    // })
-    // return response.data
-    return new Promise((resolve) => setTimeout(() => resolve({ message: 'Password changed' }), 600))
+    const user = this.getCurrentUser();
+    const response = await axios.post(`${import.meta.env.VITE_API_URL}/auth/change-password`, 
+      { user_id: user.user_id, oldPassword, newPassword }, 
+      { headers: { Authorization: `Bearer ${this.getToken()}` }}
+    );
+    return response.data;
   },
 
   async deleteAccount() {
-    // TODO: Replace with real API call
-    // Template: DELETE /profile with auth header
-    // await axios.delete(`${API_BASE}/profile`, { headers: { Authorization: `Bearer ${this.getToken()}` } })
-    // this.logout()
-    return new Promise((resolve) => setTimeout(() => resolve(), 600))
-  },
-}
-
-export default authService
+    const user = this.getCurrentUser();
+    await axios.delete(`${import.meta.env.VITE_API_URL}/auth/profile/${user.user_id}`, { 
+      headers: { Authorization: `Bearer ${this.getToken()}` } 
+    });
+    this.logout();
+  }
+};
+export default authService;
